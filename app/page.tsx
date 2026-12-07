@@ -35,7 +35,7 @@ export default function Page() {
           <h2 className="text-2xl font-bold">About</h2>
           <p className="mt-4 leading-relaxed">
             I graduated from Arizona State University in May 2026 with a degree in Computer Science.
-            For a little over a year I worked at DealMerge, a CRM and worflow startup for commercial real
+            For a little over a year I worked at DealMerge, a CRM and workflow startup for commercial real
             estate teams, where I started as a software engineering intern and moved into a full-time
             role split between engineering and business development. Outside of software I love to ski in the
             winter and golf in the summer.
