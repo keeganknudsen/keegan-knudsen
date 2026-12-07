@@ -11,5 +11,5 @@ Stack: Next.js (App Router), TypeScript, Tailwind, shadcn/ui. Deployed on Vercel
   Subagents should not apply design overhauls on their own.
 
 ## Design guardrails
-- No purple/blue gradients, or glows.
+- No purple/blue gradients, or glows (glows okay for dark mode night skiing background).
 - Consistent spacing scale from Tailwind; one accent color.
