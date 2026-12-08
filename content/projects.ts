@@ -17,7 +17,7 @@ export const projects: Project[] = [
     description: "The site you're on: a single page built from a reviewed spec.",
     stack: "Next.js, TypeScript, Tailwind, shadcn/ui, Vercel",
     githubUrl: "https://github.com/keeganknudsen/keegan-knudsen",
-    // shortcut: no liveUrl until the Vercel URL exists; add it after the first deploy
+    liveUrl: "https://keegan-knudsen.vercel.app/",
     status: "live",
   },
   {
