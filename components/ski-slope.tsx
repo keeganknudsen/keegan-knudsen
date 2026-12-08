@@ -10,6 +10,7 @@ type Figure = {
   vy: number
   speed: number
   phase: number
+  lean: number
   board: boolean
   blue: boolean
   trail: Point[]
@@ -58,7 +59,7 @@ export function SkiSlope() {
     const place = (f: Figure, anywhere: boolean) => {
       for (let i = 0; i < 10; i++) {
         f.x = Math.random() * w
-        f.y = anywhere ? Math.random() * h : -10
+        f.y = anywhere ? Math.random() * h : -20
         if (!blocked(f.x, f.y)) break
       }
       f.vx = 0
@@ -74,6 +75,7 @@ export function SkiSlope() {
           vy: 0,
           speed: 40 + Math.random() * 30,
           phase: Math.random() * 6,
+          lean: 0,
           board: i % 2 === 1,
           blue: i < COUNT / 2,
           trail: [],
@@ -118,6 +120,9 @@ export function SkiSlope() {
           -MAX_VX,
           Math.min(MAX_VX, f.vx + (ax - f.vx * 1.5) * dt)
         )
+        // Lean follows the steering force, eased so it doesn't flicker.
+        f.lean +=
+          (Math.max(-1, Math.min(1, ax / 400)) - f.lean) * Math.min(1, dt * 6)
         f.vy = f.speed * slow
         f.x += f.vx * dt
         f.y += f.vy * dt
@@ -140,6 +145,7 @@ export function SkiSlope() {
         // Tracks: one line for a board, two for skis, fading with age.
         ctx.strokeStyle = colors.track
         ctx.lineWidth = 1
+        ctx.lineCap = "butt" // round caps overlap at each segment joint and read as dashes
         for (let i = 1; i < f.trail.length; i++) {
           const a = f.trail[i - 1]
           const b = f.trail[i]
@@ -152,28 +158,42 @@ export function SkiSlope() {
           ctx.stroke()
         }
         ctx.globalAlpha = 1
+        ctx.lineCap = "round"
 
-        const angle = Math.atan2(f.vy, f.vx)
-        const cos = Math.cos(angle)
-        const sin = Math.sin(angle)
+        // Upright stick figure skiing toward the viewer: feet at (f.x, f.y), head up, body tilting into the turn.
         const color = f.blue ? colors.blue : colors.grey
+        const l = f.lean
+        const heading = Math.atan2(f.vy, f.vx)
+        const cos = Math.cos(heading)
+        const sin = Math.sin(heading)
+        const line = (width: number, ...pts: number[]) => {
+          ctx.lineWidth = width
+          ctx.beginPath()
+          ctx.moveTo(f.x + pts[0], f.y + pts[1])
+          for (let i = 2; i < pts.length; i += 2)
+            ctx.lineTo(f.x + pts[i], f.y + pts[i + 1])
+          ctx.stroke()
+        }
         ctx.strokeStyle = color
         ctx.fillStyle = color
-        ctx.beginPath()
+        const hx = l * 1.5 // hips
+        const sx = l * 3.5 // shoulders
+        line(1.5, -1.5, 0, hx, -5, 1.5, 0) // legs
+        line(2, hx, -5, sx, -10) // body
         if (f.board) {
-          ctx.lineWidth = 3
-          ctx.moveTo(f.x - cos * 6, f.y - sin * 6)
-          ctx.lineTo(f.x + cos * 6, f.y + sin * 6)
+          line(3, -sin * 6, cos * 6, sin * 6, -cos * 6) // board, across the direction of travel
+          line(1.5, sx - 6, -8 + l * 2, sx, -9.5, sx + 6, -8 - l * 2) // arms out, tilting with the turn
         } else {
-          ctx.lineWidth = 1.5
-          for (const off of [-2, 2]) {
-            ctx.moveTo(f.x - cos * 5 - sin * off, f.y - sin * 5 + cos * off)
-            ctx.lineTo(f.x + cos * 5 - sin * off, f.y + sin * 5 + cos * off)
-          }
+          for (const foot of [-1.5, 1.5])
+            line(1.5, foot - cos, -sin, foot + cos * 6, sin * 6) // skis
+          // Poles: the one on the inside of the turn reaches further out, as if planting.
+          const reach = (side: number) =>
+            Math.sign(l) === side ? Math.abs(l) * 3 : 0
+          line(1, sx - 1.5, -9, -7 - reach(-1), -1)
+          line(1, sx + 1.5, -9, 7 + reach(1), -1)
         }
-        ctx.stroke()
         ctx.beginPath()
-        ctx.arc(f.x, f.y - 5, 2.5, 0, Math.PI * 2)
+        ctx.arc(f.x + l * 4, f.y - 13, 2.2, 0, Math.PI * 2)
         ctx.fill()
       }
     }

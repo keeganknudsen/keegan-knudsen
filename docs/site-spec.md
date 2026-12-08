@@ -27,7 +27,7 @@
 * Checked with headless Chrome at 1440×900 and 360px (no sideways scroll, static build). Lighthouse not re-run.
 
 **Phase 3 built** (branch `phase-3-skiers`, its own PR):
-* `components/ski-slope.tsx`: a hand-written `<canvas>` with 6 figures (3 skiers drawn as two strokes and a dot, 3 snowboarders drawn as one thick stroke and a dot). Half are `--primary` and half `--muted-foreground`. Tracks use `--input`, fade over 3s, and are drawn as one line for a board and two for skis. Colors are re-read when the `<html>` class changes, so the theme toggle recolors without a reload.
+* `components/ski-slope.tsx`: a hand-written `<canvas>` with 6 stick figures about 14px tall (3 skiers with skis, body and poles; 3 snowboarders with a sideways board and arms out for balance; all lean into their turns). Half are `--primary` and half `--muted-foreground`. Tracks use `--input`, fade over 3s, and are drawn as one line for a board and two for skis. Colors are re-read when the `<html>` class changes, so the theme toggle recolors without a reload.
 * `components/ski-slope-loader.tsx`: `next/dynamic` with `ssr: false`, which has to live in a client component. The canvas is not in the static HTML.
 * Obstacles are the intro's `h1`, `p` and `a` elements, measured as tight text boxes (links include their padding). Figures steer toward the nearer side edge and slow down near them. Near the cursor they pick a side and brake (a cursor dead ahead would otherwise give no sideways push).
 * Deviation: the intro `<section>` is now full-bleed so the skiers cover the whole width. `<main>` lost its column classes, and the other four sections sit in one column `div`. The layout is otherwise unchanged.
@@ -193,7 +193,7 @@ Behind the intro, a slope with a few small skiers and snowboarders heading downh
 
 Requirements and budget:
 
-* **At most 6 figures.** Minimal shapes, no detailed illustrations.
+* **At most 6 figures.** Simple stick figures, no detailed illustrations.
 * **Hand-written `<canvas>` code, no animation library.** Loaded as a client component after first paint (dynamic import), so the page appears without waiting for it.
 * **No change to Lighthouse performance scores** with it on vs. off, on mobile.
 * **Colors read from CSS variables**, so the animation follows the theme without separate code.
