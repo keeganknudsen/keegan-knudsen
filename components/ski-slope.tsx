@@ -178,12 +178,18 @@ export function SkiSlope() {
         ctx.fillStyle = color
         const hx = l * 1.5 // hips
         const sx = l * 3.5 // shoulders
-        line(1.5, -1.5, 0, hx, -5, 1.5, 0) // legs
         line(2, hx, -5, sx, -10) // body
         if (f.board) {
-          line(3, -sin * 6, cos * 6, sin * 6, -cos * 6) // board, across the direction of travel
+          // Board points mostly downhill, about 30° off the line of travel (straight across reads as a hockey stop).
+          // Blue and grey riders stand opposite ways (goofy vs. regular) for variety.
+          const b = heading + (f.blue ? 0.55 : -0.55)
+          const bx = Math.cos(b)
+          const by = Math.sin(b)
+          line(3, -bx * 6, -by * 6, bx * 6, by * 6) // board
+          line(1.5, -bx * 3, -by * 3, hx, -5, bx * 3, by * 3) // legs, feet on the board
           line(1.5, sx - 6, -8 + l * 2, sx, -9.5, sx + 6, -8 - l * 2) // arms out, tilting with the turn
         } else {
+          line(1.5, -1.5, 0, hx, -5, 1.5, 0) // legs
           for (const foot of [-1.5, 1.5])
             line(1.5, foot - cos, -sin, foot + cos * 6, sin * 6) // skis
           // Poles: the one on the inside of the turn reaches further out, as if planting.
