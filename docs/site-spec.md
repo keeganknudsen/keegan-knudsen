@@ -2,7 +2,7 @@
 
 * **Author:** Keegan Knudsen
 * **Date:** 2026-12-07
-* **Status:** Phase 1 shipped (PR #1). Phase 2 visual pass done (branch `phase-2-unslop`). Phase 3 next. See Status below.
+* **Status:** Phase 1 shipped (PR #1). Phase 2 visual pass shipped (PR #2). Phase 3 next. See Status below.
 
 ## Status
 
@@ -16,7 +16,7 @@
 
 **Decisions made along the way:** the DealMerge link is `https://dealmerge.com`. The Phase 1 accent is a placeholder (`oklch(0.46 0.14 252)` light, `oklch(0.75 0.12 240)` dark). Every other token is still the shadcn neutral.
 
-**Phase 2 done** (`/unslop` polish pass, branch `phase-2-unslop`):
+**Phase 2 shipped** (PR #2, `/unslop` polish pass on branch `phase-2-unslop`):
 * Tahoe blue locked: `#1d5aa6` light (6.2:1 on the background), `#6fa8e8` dark (7.8:1). These are picked values, not sampled from a photo. `app/icon.tsx` and `app/opengraph-image.tsx` already used `#1d5aa6`, so they did not change.
 * Warm light ramp (background `#f7f4ee`, card `#fdfbf7`, text `#1f1b16`, muted `#71685c`) and night dark ramp (background `#0b0d14`, card `#11141c`, text `#eef0f5`, muted `#8a91a3`). Borders are hairlines. `--sidebar-*` and `--chart-*` deleted.
 * Spacing: the hero fills the first screen with its content slightly above center (room for the Phase 3 skiers). Sections use `py-16` and `scroll-mt-14`, so anchored headings land 64px below the nav. Page edges are 16px on mobile and 24px from `sm` up.
