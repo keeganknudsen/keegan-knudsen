@@ -1,0 +1,283 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+
+type Point = { x: number; y: number; t: number }
+type Figure = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  speed: number
+  phase: number
+  board: boolean
+  blue: boolean
+  trail: Point[]
+}
+type Rect = { l: number; t: number; r: number; b: number }
+
+const COUNT = 6
+const TRAIL_MS = 3000
+const CURSOR_R = 110
+const PAD = 16
+const LOOKAHEAD = 160
+const MAX_VX = 140
+
+// Decorative skiers behind the intro. The canvas's parent <section> supplies size, pointer, and obstacles.
+export function SkiSlope() {
+  const ref = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = ref.current!
+    const section = canvas.parentElement!
+    const ctx = canvas.getContext("2d")!
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const colors = { blue: "", grey: "", track: "" }
+    let w = 0
+    let h = 0
+    let obstacles: Rect[] = []
+    let cursor: { x: number; y: number } | null = null
+    let figures: Figure[] = []
+    let now = 0
+    let raf = 0
+    let last = 0
+    let visible = true
+
+    const readColors = () => {
+      const s = getComputedStyle(document.documentElement)
+      colors.blue = s.getPropertyValue("--primary").trim()
+      colors.grey = s.getPropertyValue("--muted-foreground").trim()
+      colors.track = s.getPropertyValue("--input").trim()
+    }
+
+    const blocked = (x: number, y: number) =>
+      obstacles.some(
+        (o) => x > o.l - PAD && x < o.r + PAD && y > o.t - PAD && y < o.b + PAD
+      )
+
+    const place = (f: Figure, anywhere: boolean) => {
+      for (let i = 0; i < 10; i++) {
+        f.x = Math.random() * w
+        f.y = anywhere ? Math.random() * h : -10
+        if (!blocked(f.x, f.y)) break
+      }
+      f.vx = 0
+      f.trail = []
+    }
+
+    const reset = () => {
+      figures = Array.from({ length: COUNT }, (_, i) => {
+        const f: Figure = {
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          speed: 40 + Math.random() * 30,
+          phase: Math.random() * 6,
+          board: i % 2 === 1,
+          blue: i < COUNT / 2,
+          trail: [],
+        }
+        place(f, true)
+        return f
+      })
+    }
+
+    const step = (dt: number) => {
+      now += dt * 1000
+      for (const f of figures) {
+        f.phase += dt * 1.6
+        let ax = Math.sin(f.phase) * 70
+        let slow = 1
+        if (cursor) {
+          const dx = f.x - cursor.x
+          const dy = f.y - cursor.y
+          const d = Math.hypot(dx, dy)
+          if (d < CURSOR_R) {
+            // Dead ahead gives no sideways push, so pick the side it's already carving toward; brake while close.
+            const side = Math.abs(dx) > 2 ? Math.sign(dx) : Math.sign(f.vx) || 1
+            ax += side * (1 - d / CURSOR_R) * 2400
+            if (dy < 0) slow = Math.min(slow, 0.25 + (0.75 * d) / CURSOR_R)
+          }
+        }
+        for (const o of obstacles) {
+          if (
+            f.x < o.l - PAD * 2 ||
+            f.x > o.r + PAD * 2 ||
+            f.y < o.t - LOOKAHEAD ||
+            f.y > o.b + PAD
+          )
+            continue
+          // Steer toward the nearer side edge; harder (and slower downhill) the closer it gets.
+          const dir = f.x < (o.l + o.r) / 2 ? -1 : 1
+          const near = 1 - Math.max(0, o.t - PAD - f.y) / LOOKAHEAD
+          ax += dir * 500 * near
+          if (f.y > o.t - PAD * 2) slow = 0.2
+        }
+        f.vx = Math.max(
+          -MAX_VX,
+          Math.min(MAX_VX, f.vx + (ax - f.vx * 1.5) * dt)
+        )
+        f.vy = f.speed * slow
+        f.x += f.vx * dt
+        f.y += f.vy * dt
+        if (f.x < 4 || f.x > w - 4) {
+          f.x = Math.max(4, Math.min(w - 4, f.x))
+          f.vx = -f.vx * 0.5
+        }
+        const tail = f.trail[f.trail.length - 1]
+        if (!tail || Math.hypot(f.x - tail.x, f.y - tail.y) > 3)
+          f.trail.push({ x: f.x, y: f.y, t: now })
+        while (f.trail.length && now - f.trail[0].t > TRAIL_MS) f.trail.shift()
+        if (f.y > h + 20) place(f, false)
+      }
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h)
+      ctx.lineCap = "round"
+      for (const f of figures) {
+        // Tracks: one line for a board, two for skis, fading with age.
+        ctx.strokeStyle = colors.track
+        ctx.lineWidth = 1
+        for (let i = 1; i < f.trail.length; i++) {
+          const a = f.trail[i - 1]
+          const b = f.trail[i]
+          ctx.globalAlpha = 1 - (now - b.t) / TRAIL_MS
+          ctx.beginPath()
+          for (const off of f.board ? [0] : [-2, 2]) {
+            ctx.moveTo(a.x + off, a.y)
+            ctx.lineTo(b.x + off, b.y)
+          }
+          ctx.stroke()
+        }
+        ctx.globalAlpha = 1
+
+        const angle = Math.atan2(f.vy, f.vx)
+        const cos = Math.cos(angle)
+        const sin = Math.sin(angle)
+        const color = f.blue ? colors.blue : colors.grey
+        ctx.strokeStyle = color
+        ctx.fillStyle = color
+        ctx.beginPath()
+        if (f.board) {
+          ctx.lineWidth = 3
+          ctx.moveTo(f.x - cos * 6, f.y - sin * 6)
+          ctx.lineTo(f.x + cos * 6, f.y + sin * 6)
+        } else {
+          ctx.lineWidth = 1.5
+          for (const off of [-2, 2]) {
+            ctx.moveTo(f.x - cos * 5 - sin * off, f.y - sin * 5 + cos * off)
+            ctx.lineTo(f.x + cos * 5 - sin * off, f.y + sin * 5 + cos * off)
+          }
+        }
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(f.x, f.y - 5, 2.5, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
+    const still = () => {
+      // Reduced motion: simulate a few seconds without a cursor, then draw that one frame.
+      reset()
+      for (let i = 0; i < 240; i++) step(1 / 60)
+      draw()
+    }
+
+    const resize = () => {
+      const box = section.getBoundingClientRect()
+      const dpr = Math.min(devicePixelRatio, 2)
+      const first = w === 0
+      w = box.width
+      h = box.height
+      canvas.width = w * dpr
+      canvas.height = h * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const range = document.createRange()
+      obstacles = [...section.querySelectorAll("h1, p, a")].map((el) => {
+        // Tight text box for headings and paragraphs; the full box (with padding) for links.
+        range.selectNodeContents(el)
+        const r =
+          el.tagName === "A"
+            ? el.getBoundingClientRect()
+            : range.getBoundingClientRect()
+        return {
+          l: r.left - box.left,
+          t: r.top - box.top,
+          r: r.right - box.left,
+          b: r.bottom - box.top,
+        }
+      })
+      if (reduce) still()
+      else {
+        if (first) reset()
+        draw()
+      }
+    }
+
+    const frame = (t: number) => {
+      step(Math.min(t - last, 50) / 1000)
+      last = t
+      draw()
+      raf = requestAnimationFrame(frame)
+    }
+    const start = () => {
+      if (raf || reduce || !visible || document.hidden) return
+      last = performance.now()
+      raf = requestAnimationFrame(frame)
+    }
+    const stop = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return
+      const box = section.getBoundingClientRect()
+      cursor = { x: e.clientX - box.left, y: e.clientY - box.top }
+    }
+    const onLeave = () => (cursor = null)
+    const onVisibility = () => (document.hidden ? stop() : start())
+
+    readColors()
+    const ro = new ResizeObserver(resize)
+    ro.observe(section)
+    section.querySelectorAll("h1, p, a").forEach((el) => ro.observe(el))
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) start()
+      else stop()
+    })
+    io.observe(section)
+    const mo = new MutationObserver(() => {
+      readColors()
+      draw()
+    })
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
+    section.addEventListener("pointermove", onMove)
+    section.addEventListener("pointerleave", onLeave)
+    document.addEventListener("visibilitychange", onVisibility)
+
+    return () => {
+      stop()
+      ro.disconnect()
+      io.disconnect()
+      mo.disconnect()
+      section.removeEventListener("pointermove", onMove)
+      section.removeEventListener("pointerleave", onLeave)
+      document.removeEventListener("visibilitychange", onVisibility)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 size-full"
+    />
+  )
+}

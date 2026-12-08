@@ -2,7 +2,7 @@
 
 * **Author:** Keegan Knudsen
 * **Date:** 2026-12-07
-* **Status:** Phase 1 shipped (PR #1). Phase 2 visual pass shipped (PR #2). Phase 3 next. See Status below.
+* **Status:** Phase 1 shipped (PR #1). Phase 2 visual pass shipped (PR #2). Phase 3 skier background built on branch `phase-3-skiers`. See Status below.
 
 ## Status
 
@@ -25,6 +25,21 @@
 * Contact stays centered on purpose: it closes the page like a footer.
 * Gotcha: at 360px the nav fits exactly four links plus the toggle. A fifth link needs a mobile menu or must stay out of the nav.
 * Checked with headless Chrome at 1440×900 and 360px (no sideways scroll, static build). Lighthouse not re-run.
+
+**Phase 3 built** (branch `phase-3-skiers`, its own PR):
+* `components/ski-slope.tsx`: a hand-written `<canvas>` with 6 figures (3 skiers drawn as two strokes and a dot, 3 snowboarders drawn as one thick stroke and a dot). Half are `--primary` and half `--muted-foreground`. Tracks use `--input`, fade over 3s, and are drawn as one line for a board and two for skis. Colors are re-read when the `<html>` class changes, so the theme toggle recolors without a reload.
+* `components/ski-slope-loader.tsx`: `next/dynamic` with `ssr: false`, which has to live in a client component. The canvas is not in the static HTML.
+* Obstacles are the intro's `h1`, `p` and `a` elements, measured as tight text boxes (links include their padding). Figures steer toward the nearer side edge and slow down near them. Near the cursor they pick a side and brake (a cursor dead ahead would otherwise give no sideways push).
+* Deviation: the intro `<section>` is now full-bleed so the skiers cover the whole width. `<main>` lost its column classes, and the other four sections sit in one column `div`. The layout is otherwise unchanged.
+* Checked with headless Chrome at 1440×900 and 360px:
+  * no figure pixels inside the text or button boxes over 10s in either size;
+  * figures never reached a mouse parked in their path (closest about 30px);
+  * the loop pauses off screen and when the tab is hidden;
+  * reduced motion draws one frame and makes no further animation frames;
+  * touch emulation keeps the figures skiing on their own;
+  * the theme toggle recolors the figures;
+  * no hydration warning, no sideways scroll, `/` still static.
+* Lighthouse mobile, 3 runs each: performance 100 with the canvas on and off, blocking time about 10ms both ways. Accessibility 100, best practices 96, SEO 100.
 
 **Open TODOs:** FreeFuse "my role" line; About skiing detail and photo; confirm Space Grotesk; check the deployed link preview in LinkedIn or Slack; confirm Analytics is enabled in the Vercel dashboard. The Lighthouse scores were measured before the social-icon and centering changes. Accessibility was re-checked afterwards (still 100); the other categories were not.
 
