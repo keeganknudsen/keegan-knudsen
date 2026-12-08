@@ -183,11 +183,16 @@ export function SkiSlope() {
           // Board points mostly downhill, about 30° off the line of travel (straight across reads as a hockey stop).
           // Blue and grey riders stand opposite ways (goofy vs. regular) for variety.
           const b = heading + (f.blue ? 0.55 : -0.55)
-          const bx = Math.cos(b)
-          const by = Math.sin(b)
+          // A board aimed straight at the viewer collapses onto the legs, so cap its tilt at ~50° (arms at ~35°).
+          const tilt = Math.atan(Math.tan(b))
+          const clamp = (max: number) => Math.max(-max, Math.min(max, tilt))
+          const bx = Math.cos(clamp(0.9))
+          const by = Math.sin(clamp(0.9))
+          const ax = Math.cos(clamp(0.6))
+          const ay = Math.sin(clamp(0.6))
           line(3, -bx * 6, -by * 6, bx * 6, by * 6) // board
           line(1.5, -bx * 3, -by * 3, hx, -5, bx * 3, by * 3) // legs, feet on the board
-          line(1.5, sx - 6, -8 + l * 2, sx, -9.5, sx + 6, -8 - l * 2) // arms out, tilting with the turn
+          line(1.5, sx - ax * 6, -9.5 - ay * 6, sx + ax * 6, -9.5 + ay * 6) // arms following the board, for balance
         } else {
           line(1.5, -1.5, 0, hx, -5, 1.5, 0) // legs
           for (const foot of [-1.5, 1.5])
