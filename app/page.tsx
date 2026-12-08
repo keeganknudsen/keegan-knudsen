@@ -7,7 +7,7 @@ import { projects } from "@/content/projects"
 
 // scroll-mt equals the sticky nav height (h-14), so headings land py-16 below it.
 const section = "scroll-mt-14 py-16"
-const heading = "text-2xl font-medium"
+const heading = "text-3xl font-medium"
 const column = "mx-auto max-w-3xl px-4 sm:px-6"
 
 function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -41,7 +41,7 @@ export default function Page() {
         <div className={column}>
           <section id="about" className={section}>
             <h2 className={heading}>About</h2>
-            <p className="mt-4 leading-relaxed">
+            <p className="mt-4 text-lg leading-relaxed">
               I graduated from Arizona State University in May 2026 with a degree in Computer Science.
               For a little over a year I worked at DealMerge, a CRM and workflow startup for commercial real
               estate teams, where I started as a software engineering intern and moved into a full-time
@@ -53,11 +53,11 @@ export default function Page() {
           <section id="experience" className={section}>
             <h2 className={heading}>Experience</h2>
             <div className="mt-4">
-              <h3 className="text-lg font-medium">
+              <h3 className="text-xl font-medium">
                 <ExternalLink href="https://dealmerge.com">DealMerge</ExternalLink>
                 <span className="font-normal text-muted-foreground"> · Remote</span>
               </h3>
-              <ul className="mt-2 space-y-1 text-sm">
+              <ul className="mt-2 space-y-1">
                 <li className="flex flex-wrap justify-between gap-x-4">
                   <span>Software Engineer &amp; Business Development</span>
                   <span className="font-mono text-muted-foreground tabular-nums">May 2026 – Oct 2026</span>
@@ -67,7 +67,7 @@ export default function Page() {
                   <span className="font-mono text-muted-foreground tabular-nums">Aug 2025 – May 2026</span>
                 </li>
               </ul>
-              <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed">
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-lg leading-relaxed">
                 <li>
                   A pilot customer&apos;s task list was loading slowly. Built cursor-based infinite
                   pagination that cut initial data retrieval time by 60%, and it was adopted across the
