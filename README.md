@@ -1,21 +1,79 @@
-# Next.js template
+# Keegan Knudsen — Portfolio
 
-This is a Next.js template with shadcn/ui.
+My personal site: a single page with my experience, projects, and contact links. Behind the hero, skiers and snowboarders carve down a canvas slope and steer around the text and your cursor.
 
-## Adding components
+**Live:** https://keegan-knudsen.vercel.app
 
-To add components to your app, run the following command:
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router) + React 19 + TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) primitives
+- `next-themes` for light/dark mode, `lucide-react` for icons
+- Deployed on [Vercel](https://vercel.com) with Vercel Analytics
+
+## Getting started
+
+Requires Node.js 20.9 or newer.
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev
 ```
 
-This will place the ui components in the `components` directory.
+Then open http://localhost:3000.
 
-## Using components
+| Script              | What it does                    |
+| ------------------- | ------------------------------- |
+| `npm run dev`       | Start the dev server            |
+| `npm run build`     | Production build                |
+| `npm run start`     | Serve the production build      |
+| `npm run lint`      | Run ESLint                      |
+| `npm run typecheck` | Type-check with `tsc --noEmit`  |
+| `npm run format`    | Format with Prettier            |
 
-To use the components in your app, import them as follows:
+## Project layout
 
-```tsx
-import { Button } from "@/components/ui/button";
 ```
+app/
+  layout.tsx             Root layout, metadata, theme provider
+  page.tsx               The whole site: hero, experience, projects, contact
+  icon.tsx               Generated favicon
+  opengraph-image.tsx    Generated social preview image
+components/
+  ski-slope.tsx          Canvas animation behind the hero
+  ski-slope-loader.tsx   Loads the animation client-side after first paint
+  project-card.tsx       Project card; status rules live here
+  site-nav.tsx, social-links.tsx, theme-toggle.tsx, theme-provider.tsx
+  ui/                    shadcn/ui components
+content/
+  projects.ts            Project data
+docs/
+  site-spec.md           The reviewed spec the site is built from
+```
+
+## Adding a project
+
+Add an entry to the `projects` array in [`content/projects.ts`](content/projects.ts). Each project has a `status` (`live`, `in-progress`, `no-links`, or `next`) that controls how its card and links render; see [`components/project-card.tsx`](components/project-card.tsx).
+
+## Adding UI components
+
+Use the shadcn CLI rather than writing components by hand:
+
+```bash
+npx shadcn@latest add <component>
+```
+
+## The ski slope background
+
+[`components/ski-slope.tsx`](components/ski-slope.tsx) draws the animated figures on a `<canvas>`. A few details:
+
+- Figures route around the hero text, and pass behind it as faded "ghosts" when there is no room beside it.
+- They swerve away from the cursor.
+- Narrow screens get fewer figures.
+- With `prefers-reduced-motion`, it renders a single still frame instead of animating.
+- It loads with `ssr: false` in its own chunk, so it never blocks the first paint.
+
+## Deployment
+
+Pushes to `main` deploy to production on Vercel. The site URL used for metadata and Open Graph images comes from Vercel's `VERCEL_PROJECT_PRODUCTION_URL`.
