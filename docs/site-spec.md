@@ -2,7 +2,26 @@
 
 * **Author:** Keegan Knudsen
 * **Date:** 2026-12-07
-* **Status:** Revised after Goldfish review (findings in `concepts_brief.md`)
+* **Status:** Phase 1 shipped (PR #1). Phase 2 next. See Status below.
+
+## Status
+
+**Phase 1 shipped** (PR #1, live at `keegan-knudsen.vercel.app`): five sections, project cards driven by `content/projects.ts`, sticky nav with a theme toggle, social icon links, metadata, a generated preview image and icon, and Vercel Web Analytics. Done checks passed locally: static build; Lighthouse mobile scores of accessibility 100, best practices 96, SEO 100; anchors clear the nav; no hydration warning; no sideways scroll at 360px. These were checked with headless Chrome scripts, not by clicking through manually.
+
+**Deviations from the spec:**
+* The preview image and icon are generated in code (`app/opengraph-image.tsx`, `app/icon.tsx`) instead of a hand-made PNG. Both still build as static images. Their blue is hard-coded (`#1d5aa6`) to match the provisional `--primary`.
+* Email was removed from the site and the spec entirely. The intro and Contact use LinkedIn, GitHub, and X only.
+* Social links are brand-logo icons drawn inline in `components/social-links.tsx` (lucide no longer ships brand icons, so no new package). Contact is a centered horizontal row.
+* `CLAUDE.md` now allows glows in the dark-mode night-skiing background. The no-glows wording elsewhere in this spec predates that change.
+
+**Decisions made along the way:** the DealMerge link is `https://dealmerge.com`. The Phase 1 accent is a placeholder (`oklch(0.46 0.14 252)` light, `oklch(0.75 0.12 240)` dark). Every other token is still the shadcn neutral.
+
+**For Phase 2 (`/unslop`):**
+* Sample and lock the Tahoe blue, then update `app/globals.css` and the two hard-coded hexes in `app/icon.tsx` and `app/opengraph-image.tsx`.
+* Re-tune the warm light and night dark tokens. Delete the `--sidebar-*` and `--chart-*` tokens.
+* Spacing is unpolished. For example, section headings land about 70px below the nav because `scroll-mt-20` stacks on `py-12`.
+
+**Open TODOs:** FreeFuse "my role" line; About skiing detail and photo; confirm Space Grotesk; check the deployed link preview in LinkedIn or Slack; confirm Analytics is enabled in the Vercel dashboard. The Lighthouse scores were measured before the social-icon and centering changes. Accessibility was re-checked afterwards (still 100); the other categories were not.
 
 ## Overview
 
