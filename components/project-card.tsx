@@ -28,19 +28,19 @@ export function ProjectCard({ project }: { project: Project }) {
     : []
 
   return (
-    <Card className="gap-4 [--card-spacing:--spacing(6)]">
+    <Card className="gap-4 text-base [--card-spacing:--spacing(6)]">
       <CardHeader className="gap-2">
         {label && (
-          <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          <p className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
             {/* Signature: blue-square trail marker, only on project status. */}
             {project.status !== "no-links" && <span aria-hidden="true" className="size-2 bg-primary" />}
             {label}
           </p>
         )}
-        <CardTitle>{project.name}</CardTitle>
-        <CardDescription className="leading-relaxed">{project.description}</CardDescription>
+        <CardTitle className="text-lg">{project.name}</CardTitle>
+        <CardDescription className="text-base leading-relaxed">{project.description}</CardDescription>
       </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">{project.stack}</CardContent>
+      <CardContent className="text-muted-foreground">{project.stack}</CardContent>
       {links.length > 0 && (
         <CardFooter className="mt-auto gap-2 border-t-0 bg-transparent">
           {links.map((link) => (
@@ -49,7 +49,7 @@ export function ProjectCard({ project }: { project: Project }) {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant: "outline" })}
+              className={buttonVariants({ variant: "outline", className: "h-9 px-3 text-base" })}
             >
               {link.text}
             </a>

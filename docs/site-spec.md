@@ -40,6 +40,17 @@
   * the theme toggle recolors the figures;
   * no hydration warning, no sideways scroll, `/` still static.
 * Lighthouse mobile, 3 runs each: performance 100 with the canvas on and off, blocking time about 10ms both ways. Accessibility 100, best practices 96, SEO 100.
+* Polish pass (branch `polish/phase-3`):
+  * 2 of 6 figures in Tahoe blue (one skier, one snowboarder), so the accent stays sparing.
+  * Figures and tracks fade in over the top 48px of the intro and out over the bottom 96px, instead of cutting off at the section edges.
+  * Below 640px wide, 3 figures instead of 6.
+  * A figure only steers toward a side with a 28px lane beside the text, and only brakes while it is above the text. Where there is no lane (a 360px phone), it fades out above the text and back in below it. This fixed figures getting stuck against the screen edge on phones.
+  * Checked with headless Chrome against the dev server: no figure pixels over the text at 1440px or 360px; no figures pinned at the phone's edges; pausing still works.
+
+**Type size bump** (branch `polish/phase-3`, site-wide, one step up for readability):
+* Body 16 → 18px; roles, dates, card text, stack lines and link buttons 14 → 16px; status labels 12 → 14px.
+* Section headings 24 → 30px, the DealMerge heading 18 → 20px, card titles 16 → 18px. Intro unchanged.
+* Nav links are 16px from `sm` up and stay 14px on phones (see the 360px nav gotcha above).
 
 **Open TODOs:** FreeFuse "my role" line; About skiing detail and photo; confirm Space Grotesk; check the deployed link preview in LinkedIn or Slack; confirm Analytics is enabled in the Vercel dashboard. The Lighthouse scores were measured before the social-icon and centering changes. Accessibility was re-checked afterwards (still 100); the other categories were not.
 

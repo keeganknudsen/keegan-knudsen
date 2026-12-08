@@ -11,6 +11,8 @@ type Figure = {
   speed: number
   phase: number
   lean: number
+  ghost: boolean // passing behind text that has no lane beside it
+  vis: number // eased opacity for ghost fades
   tilt: number // snowboard angle from horizontal, eased
   armTilt: number
   board: boolean
@@ -20,6 +22,10 @@ type Figure = {
 type Rect = { l: number; t: number; r: number; b: number }
 
 const COUNT = 6
+const COUNT_NARROW = 3 // below 640px the text fills most of the width, so fewer figures
+const LANE = 28 // room a whole figure (poles included) needs to pass beside an obstacle
+const FADE_TOP = 48
+const FADE_BOTTOM = 96
 const TRAIL_MS = 3000
 const CURSOR_R = 110
 const PAD = 16
@@ -69,24 +75,30 @@ export function SkiSlope() {
     }
 
     const reset = () => {
-      figures = Array.from({ length: COUNT }, (_, i) => {
-        const f: Figure = {
-          x: 0,
-          y: 0,
-          vx: 0,
-          vy: 0,
-          speed: 40 + Math.random() * 30,
-          phase: Math.random() * 6,
-          lean: 0,
-          tilt: 0,
-          armTilt: 0,
-          board: i % 2 === 1,
-          blue: i < COUNT / 2,
-          trail: [],
+      // shortcut: the count is picked on first layout; resizing across 640px keeps it until reload.
+      figures = Array.from(
+        { length: w < 640 ? COUNT_NARROW : COUNT },
+        (_, i) => {
+          const f: Figure = {
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            speed: 40 + Math.random() * 30,
+            phase: Math.random() * 6,
+            lean: 0,
+            ghost: false,
+            vis: 1,
+            tilt: 0,
+            armTilt: 0,
+            board: i % 2 === 1,
+            blue: i === 0 || i === 3, // accent used sparingly: one skier and one snowboarder
+            trail: [],
+          }
+          place(f, true)
+          return f
         }
-        place(f, true)
-        return f
-      })
+      )
     }
 
     // Ease a line angle toward a target the short way round; lines repeat every π.
@@ -112,20 +124,29 @@ export function SkiSlope() {
             if (dy < 0) slow = Math.min(slow, 0.25 + (0.75 * d) / CURSOR_R)
           }
         }
-        for (const o of obstacles) {
-          if (
-            f.x < o.l - PAD * 2 ||
-            f.x > o.r + PAD * 2 ||
-            f.y < o.t - LOOKAHEAD ||
-            f.y > o.b + PAD
-          )
-            continue
-          // Steer toward the nearer side edge; harder (and slower downhill) the closer it gets.
-          const dir = f.x < (o.l + o.r) / 2 ? -1 : 1
-          const near = 1 - Math.max(0, o.t - PAD - f.y) / LOOKAHEAD
-          ax += dir * 500 * near
-          if (f.y > o.t - PAD * 2) slow = 0.2
-        }
+        const zones = obstacles.filter(
+          (o) =>
+            f.x > o.l - PAD * 2 &&
+            f.x < o.r + PAD * 2 &&
+            f.y > o.t - LOOKAHEAD &&
+            f.y < o.b + PAD
+        )
+        const lanes = (o: Rect) => [o.l - PAD >= LANE, w - o.r - PAD >= LANE]
+        // Text with no lane beside it (narrow screens): fade out above it and back in below, as if skiing behind it.
+        f.ghost = zones.some((o) => !lanes(o).some(Boolean))
+        f.vis += ((f.ghost ? 0 : 1) - f.vis) * Math.min(1, dt * 6)
+        if (!f.ghost)
+          for (const o of zones) {
+            // Steer toward the nearer side that has room to pass; harder the closer it gets.
+            const [left, right] = lanes(o)
+            const dir =
+              left && right ? (f.x < (o.l + o.r) / 2 ? -1 : 1) : left ? -1 : 1
+            const near = 1 - Math.max(0, o.t - PAD - f.y) / LOOKAHEAD
+            ax += dir * 500 * near
+            // Brake only while still above the text, so a figure that has cleared it sideways skis on at speed.
+            if (f.y > o.t - PAD * 2 && f.x > o.l - PAD && f.x < o.r + PAD)
+              slow = 0.2
+          }
         f.vx = Math.max(
           -MAX_VX,
           Math.min(MAX_VX, f.vx + (ax - f.vx * 1.5) * dt)
@@ -153,12 +174,16 @@ export function SkiSlope() {
           f.vx = -f.vx * 0.5
         }
         const tail = f.trail[f.trail.length - 1]
-        if (!tail || Math.hypot(f.x - tail.x, f.y - tail.y) > 3)
+        if (!f.ghost && (!tail || Math.hypot(f.x - tail.x, f.y - tail.y) > 3))
           f.trail.push({ x: f.x, y: f.y, t: now })
         while (f.trail.length && now - f.trail[0].t > TRAIL_MS) f.trail.shift()
         if (f.y > h + 20) place(f, false)
       }
     }
+
+    // Figures and tracks fade in under the nav and out before the section ends, instead of cutting off at its edges.
+    const fade = (y: number) =>
+      Math.max(0, Math.min(1, y / FADE_TOP, (h - y) / FADE_BOTTOM))
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
@@ -171,7 +196,7 @@ export function SkiSlope() {
         for (let i = 1; i < f.trail.length; i++) {
           const a = f.trail[i - 1]
           const b = f.trail[i]
-          ctx.globalAlpha = 1 - (now - b.t) / TRAIL_MS
+          ctx.globalAlpha = (1 - (now - b.t) / TRAIL_MS) * fade(b.y)
           ctx.beginPath()
           for (const off of f.board ? [0] : [-2, 2]) {
             ctx.moveTo(a.x + off, a.y)
@@ -179,7 +204,7 @@ export function SkiSlope() {
           }
           ctx.stroke()
         }
-        ctx.globalAlpha = 1
+        ctx.globalAlpha = fade(f.y) * f.vis
         ctx.lineCap = "round"
 
         // Upright stick figure skiing toward the viewer: feet at (f.x, f.y), head up, body tilting into the turn.
@@ -231,6 +256,7 @@ export function SkiSlope() {
         ctx.beginPath()
         ctx.arc(f.x + l * 4, f.y - 13, 2.2, 0, Math.PI * 2)
         ctx.fill()
+        ctx.globalAlpha = 1
       }
     }
 
