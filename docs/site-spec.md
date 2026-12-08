@@ -59,7 +59,7 @@ Vercel Web Analytics: install `@vercel/analytics`, render `<Analytics />` in `ap
 * Name: Keegan Knudsen.
 * One line under it. Draft: *"Full-stack engineer. I build software and work directly with the people who use it."*
 * Main link goes to **Experience** (`#experience`), not Projects, so visitors reach DealMerge first.
-* A small row of contact links under the intro line: LinkedIn, GitHub, X.
+* A small row of social icon links under the intro line: LinkedIn, GitHub, X (brand logos, each with an accessible label).
 * No location label, no availability line, no résumé button.
 
 ### About
@@ -98,6 +98,8 @@ Order:
 4. **Ski weather tracker.** Recommends the best place to ski at a given time. Not built. Status `next`.
 
 ### Contact
+
+Shown as a horizontal row of the same brand-logo icon links as the intro (no text links).
 
 * LinkedIn: `linkedin.com/in/keegan-knudsen-632b01251`
 * GitHub: `github.com/keeganknudsen`
