@@ -11,6 +11,8 @@ type Figure = {
   speed: number
   phase: number
   lean: number
+  tilt: number // snowboard angle from horizontal, eased
+  armTilt: number
   board: boolean
   blue: boolean
   trail: Point[]
@@ -76,6 +78,8 @@ export function SkiSlope() {
           speed: 40 + Math.random() * 30,
           phase: Math.random() * 6,
           lean: 0,
+          tilt: 0,
+          armTilt: 0,
           board: i % 2 === 1,
           blue: i < COUNT / 2,
           trail: [],
@@ -83,6 +87,12 @@ export function SkiSlope() {
         place(f, true)
         return f
       })
+    }
+
+    // Ease a line angle toward a target the short way round; lines repeat every π.
+    const ease = (from: number, to: number, k: number) => {
+      const d = to - from
+      return from + (d - Math.PI * Math.round(d / Math.PI)) * k
     }
 
     const step = (dt: number) => {
@@ -124,6 +134,18 @@ export function SkiSlope() {
         f.lean +=
           (Math.max(-1, Math.min(1, ax / 400)) - f.lean) * Math.min(1, dt * 6)
         f.vy = f.speed * slow
+        if (f.board) {
+          // Board points mostly downhill, about 30° off the line of travel (straight across reads as a hockey stop).
+          // Blue and grey riders stand opposite ways (goofy vs. regular) for variety.
+          // Tilt is capped (a board aimed at the viewer collapses onto the legs), and the cap flips sides when the
+          // board passes vertical, so board and arms ease toward their targets instead of snapping.
+          const raw = Math.atan(
+            Math.tan(Math.atan2(f.vy, f.vx) + (f.blue ? 0.55 : -0.55))
+          )
+          const k = Math.min(1, dt * 8)
+          f.tilt = ease(f.tilt, Math.max(-0.9, Math.min(0.9, raw)), k)
+          f.armTilt = ease(f.armTilt, Math.max(-0.6, Math.min(0.6, raw)), k)
+        }
         f.x += f.vx * dt
         f.y += f.vy * dt
         if (f.x < 4 || f.x > w - 4) {
@@ -180,16 +202,10 @@ export function SkiSlope() {
         const sx = l * 3.5 // shoulders
         line(2, hx, -5, sx, -10) // body
         if (f.board) {
-          // Board points mostly downhill, about 30° off the line of travel (straight across reads as a hockey stop).
-          // Blue and grey riders stand opposite ways (goofy vs. regular) for variety.
-          const b = heading + (f.blue ? 0.55 : -0.55)
-          // A board aimed straight at the viewer collapses onto the legs, so cap its tilt at ~50° (arms at ~35°).
-          const tilt = Math.atan(Math.tan(b))
-          const clamp = (max: number) => Math.max(-max, Math.min(max, tilt))
-          const bx = Math.cos(clamp(0.9))
-          const by = Math.sin(clamp(0.9))
-          const ax = Math.cos(clamp(0.6))
-          const ay = Math.sin(clamp(0.6))
+          const bx = Math.cos(f.tilt)
+          const by = Math.sin(f.tilt)
+          const ax = Math.cos(f.armTilt)
+          const ay = Math.sin(f.armTilt)
           line(3, -bx * 6, -by * 6, bx * 6, by * 6) // board
           line(1.5, -bx * 3, -by * 3, hx, -5, bx * 3, by * 3) // legs, feet on the board
           line(1.5, sx - ax * 6, -9.5 - ay * 6, sx + ax * 6, -9.5 + ay * 6) // arms following the board, for balance
@@ -197,11 +213,20 @@ export function SkiSlope() {
           line(1.5, -1.5, 0, hx, -5, 1.5, 0) // legs
           for (const foot of [-1.5, 1.5])
             line(1.5, foot - cos, -sin, foot + cos * 6, sin * 6) // skis
-          // Poles: the one on the inside of the turn reaches further out, as if planting.
-          const reach = (side: number) =>
-            Math.sign(l) === side ? Math.abs(l) * 3 : 0
-          line(1, sx - 1.5, -9, -7 - reach(-1), -1)
-          line(1, sx + 1.5, -9, 7 + reach(1), -1)
+          // Arms down to the hands, then thinner poles from each hand to the snow.
+          // The pole on the inside of the turn reaches further out, as if planting.
+          for (const side of [-1, 1]) {
+            const hand = [sx + side * 5, -6]
+            const reach = Math.sign(l) === side ? Math.abs(l) * 3 : 0
+            line(1.5, sx + side * 1, -9.5, hand[0], hand[1]) // arm
+            line(
+              0.75,
+              hand[0] - side * 0.5,
+              hand[1] - 1.5,
+              side * (8 + reach),
+              0
+            ) // pole, grip just above the hand
+          }
         }
         ctx.beginPath()
         ctx.arc(f.x + l * 4, f.y - 13, 2.2, 0, Math.PI * 2)
