@@ -14,7 +14,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: "This portfolio",
-    description: "The site you're on: a single page built from a reviewed spec.",
+    description: "The site you're on: a single page built from a reviewed spec",
     stack: "Next.js, TypeScript, Tailwind, shadcn/ui, Vercel",
     githubUrl: "https://github.com/keeganknudsen/keegan-knudsen",
     liveUrl: "https://keegan-knudsen.vercel.app/",
@@ -22,7 +22,7 @@ export const projects: Project[] = [
   },
   {
     name: "First Chair",
-    description: "A full-stack skiing blog, built in phases to learn each layer of the stack.",
+    description: "A full-stack skiing blog, built in phases to learn each layer of the stack",
     stack: "React, Vite, Express, PostgreSQL (Vercel, Render, Neon)",
     githubUrl: "https://github.com/keeganknudsen/first-chair",
     liveUrl: "https://first-chair-bice.vercel.app",
@@ -38,7 +38,7 @@ export const projects: Project[] = [
   },
   {
     name: "Ski weather tracker",
-    description: "Recommends the best place to ski at a given time based on weather and a user profile.",
+    description: "Recommends the best place to ski at a given time based on weather and a user profile",
     stack: "Not started",
     status: "next",
   },

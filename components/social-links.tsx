@@ -24,7 +24,7 @@ const socials = [
 
 export function SocialLinks({ className }: { className?: string }) {
   return (
-    <ul className={cn("flex items-center gap-2", className)}>
+    <ul className={cn("flex items-center gap-4", className)}>
       {socials.map((social) => (
         <li key={social.label}>
           <a
@@ -32,7 +32,7 @@ export function SocialLinks({ className }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={social.label}
-            className="flex size-10 items-center justify-center rounded-lg text-foreground hover:text-primary"
+            className="flex h-10 min-w-6 items-center rounded-sm text-foreground transition-colors hover:text-primary"
           >
             <svg viewBox={social.viewBox} fill="currentColor" aria-hidden="true" className="size-5">
               <path d={social.path} />

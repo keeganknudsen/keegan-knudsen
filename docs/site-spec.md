@@ -2,7 +2,7 @@
 
 * **Author:** Keegan Knudsen
 * **Date:** 2026-12-07
-* **Status:** Phase 1 shipped (PR #1). Phase 2 next. See Status below.
+* **Status:** Phase 1 shipped (PR #1). Phase 2 visual pass done (branch `phase-2-unslop`). Phase 3 next. See Status below.
 
 ## Status
 
@@ -16,10 +16,15 @@
 
 **Decisions made along the way:** the DealMerge link is `https://dealmerge.com`. The Phase 1 accent is a placeholder (`oklch(0.46 0.14 252)` light, `oklch(0.75 0.12 240)` dark). Every other token is still the shadcn neutral.
 
-**For Phase 2 (`/unslop`):**
-* Sample and lock the Tahoe blue, then update `app/globals.css` and the two hard-coded hexes in `app/icon.tsx` and `app/opengraph-image.tsx`.
-* Re-tune the warm light and night dark tokens. Delete the `--sidebar-*` and `--chart-*` tokens.
-* Spacing is unpolished. For example, section headings land about 70px below the nav because `scroll-mt-20` stacks on `py-12`.
+**Phase 2 done** (`/unslop` polish pass, branch `phase-2-unslop`):
+* Tahoe blue locked: `#1d5aa6` light (6.2:1 on the background), `#6fa8e8` dark (7.8:1). These are picked values, not sampled from a photo. `app/icon.tsx` and `app/opengraph-image.tsx` already used `#1d5aa6`, so they did not change.
+* Warm light ramp (background `#f7f4ee`, card `#fdfbf7`, text `#1f1b16`, muted `#71685c`) and night dark ramp (background `#0b0d14`, card `#11141c`, text `#eef0f5`, muted `#8a91a3`). Borders are hairlines. `--sidebar-*` and `--chart-*` deleted.
+* Spacing: the hero fills the first screen with its content slightly above center (room for the Phase 3 skiers). Sections use `py-16` and `scroll-mt-14`, so anchored headings land 64px below the nav. Page edges are 16px on mobile and 24px from `sm` up.
+* Name at weight 600 (not 700, see Type); section headings 500. Experience dates in Geist Mono with tabular figures, right-aligned.
+* Project status is quiet mono text instead of a badge, with a small Tahoe-blue square (the trail-marker signature) on `in-progress` and `next` only. The `next` label is now "Next run", the site's one ski term.
+* Contact stays centered on purpose: it closes the page like a footer.
+* Gotcha: at 360px the nav fits exactly four links plus the toggle. A fifth link needs a mobile menu or must stay out of the nav.
+* Checked with headless Chrome at 1440×900 and 360px (no sideways scroll, static build). Lighthouse not re-run.
 
 **Open TODOs:** FreeFuse "my role" line; About skiing detail and photo; confirm Space Grotesk; check the deployed link preview in LinkedIn or Slack; confirm Analytics is enabled in the Vercel dashboard. The Lighthouse scores were measured before the social-icon and centering changes. Accessibility was re-checked afterwards (still 100); the other categories were not.
 
@@ -144,7 +149,7 @@ A project counts as "finished" for the section-order rule when its status is `li
 
 **Feel:** personal and a little playful in the copy, plain in the layout. Closest reference is aahil-khan.xyz for voice and type, without its density (no skills logo grid, GitHub calendar, award badges, or games). benscott.dev is too close to the default template look.
 
-**Type:** Space Grotesk, identified by eye from a screenshot of aahil-khan.xyz; confirm with the browser inspector. It replaces Geist on `--font-sans`. Its heaviest weight is 700 (Bold), used for the name; regular for body text.
+**Type:** Space Grotesk, identified by eye from a screenshot of aahil-khan.xyz; confirm with the browser inspector. It replaces Geist on `--font-sans`. The name uses 600 (decided in Phase 2: hierarchy comes from size, not weight); headings 500; regular for body text.
 
 **Color tokens** (`app/globals.css`, both `:root` and `.dark`):
 
@@ -240,7 +245,7 @@ Requirements and budget:
 ## Open Items
 
 * Confirm the font is Space Grotesk.
-* Sample the exact Tahoe blue (light and dark) and check contrast. Phase 2.
+* Optional: sample the Tahoe blue from a real photo to replace the picked Phase 2 values.
 * Add Keegan's own role and the outcome to the FreeFuse card.
 * Choose the About skiing detail and whether to use a photo.
 * Update the résumé to match the site (60%, and the summary line if it moves toward forward-deployed).
