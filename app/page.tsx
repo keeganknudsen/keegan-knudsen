@@ -4,8 +4,9 @@ import { SocialLinks } from "@/components/social-links"
 import { buttonVariants } from "@/components/ui/button"
 import { projects } from "@/content/projects"
 
-// scroll-mt keeps anchored headings clear of the sticky nav (h-14).
-const section = "scroll-mt-20 py-12"
+// scroll-mt equals the sticky nav height (h-14), so headings land py-16 below it.
+const section = "scroll-mt-14 py-16"
+const heading = "text-2xl font-medium"
 
 function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -19,20 +20,21 @@ export default function Page() {
   return (
     <>
       <SiteNav />
-      <main id="top" className="mx-auto max-w-3xl px-4">
-        <section className="py-20">
-          <h1 className="text-5xl font-bold sm:text-7xl">Keegan Knudsen</h1>
-          <p className="mt-6 max-w-xl text-xl sm:text-2xl">
+      <main id="top" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+        {/* Fills the first screen, content slightly above center; Phase 3 skiers use the space around it. */}
+        <section className="flex min-h-[calc(100svh-3.5rem)] flex-col justify-center pt-16 pb-24 sm:pb-32">
+          <h1 className="text-5xl font-semibold tracking-tight sm:text-7xl">Keegan Knudsen</h1>
+          <p className="mt-6 max-w-xl text-xl text-muted-foreground sm:text-2xl">
             Full-stack engineer. I build software and work directly with the people who use it.
           </p>
-          <a href="#experience" className={buttonVariants({ size: "lg", className: "mt-8" })}>
+          <a href="#experience" className={buttonVariants({ className: "mt-8 h-11 self-start px-5 text-base" })}>
             See my work
           </a>
-          <SocialLinks className="mt-6 -ml-2.5" />
+          <SocialLinks className="mt-6" />
         </section>
 
         <section id="about" className={section}>
-          <h2 className="text-2xl font-bold">About</h2>
+          <h2 className={heading}>About</h2>
           <p className="mt-4 leading-relaxed">
             I graduated from Arizona State University in May 2026 with a degree in Computer Science.
             For a little over a year I worked at DealMerge, a CRM and workflow startup for commercial real
@@ -43,15 +45,21 @@ export default function Page() {
         </section>
 
         <section id="experience" className={section}>
-          <h2 className="text-2xl font-bold">Experience</h2>
+          <h2 className={heading}>Experience</h2>
           <div className="mt-4">
-            <h3 className="text-lg font-bold">
+            <h3 className="text-lg font-medium">
               <ExternalLink href="https://dealmerge.com">DealMerge</ExternalLink>
               <span className="font-normal text-muted-foreground"> · Remote</span>
             </h3>
-            <ul className="mt-1 text-sm text-muted-foreground">
-              <li>Software Engineer &amp; Business Development, May 2026 – Oct 2026</li>
-              <li>Software Engineer Intern (Full-Stack), Aug 2025 – May 2026</li>
+            <ul className="mt-2 space-y-1 text-sm">
+              <li className="flex flex-wrap justify-between gap-x-4">
+                <span>Software Engineer &amp; Business Development</span>
+                <span className="font-mono text-muted-foreground tabular-nums">May 2026 – Oct 2026</span>
+              </li>
+              <li className="flex flex-wrap justify-between gap-x-4">
+                <span>Software Engineer Intern (Full-Stack)</span>
+                <span className="font-mono text-muted-foreground tabular-nums">Aug 2025 – May 2026</span>
+              </li>
             </ul>
             <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed">
               <li>
@@ -71,7 +79,7 @@ export default function Page() {
         </section>
 
         <section id="projects" className={section}>
-          <h2 className="text-2xl font-bold">Projects</h2>
+          <h2 className={heading}>Projects</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {projects.map((project) => (
               <ProjectCard key={project.name} project={project} />
@@ -80,7 +88,7 @@ export default function Page() {
         </section>
 
         <section id="contact" className={`${section} text-center`}>
-          <h2 className="text-2xl font-bold">Contact</h2>
+          <h2 className={heading}>Contact</h2>
           <SocialLinks className="mt-4 justify-center" />
         </section>
       </main>

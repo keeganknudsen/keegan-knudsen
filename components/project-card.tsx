@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -15,7 +14,7 @@ const statusRules: Record<ProjectStatus, { label?: string; showLinks: boolean }>
   live: { showLinks: true },
   "in-progress": { label: "In progress", showLinks: true },
   "no-links": { showLinks: false },
-  next: { label: "What I'm building next", showLinks: false },
+  next: { label: "Next run", showLinks: false },
 }
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -29,22 +28,28 @@ export function ProjectCard({ project }: { project: Project }) {
     : []
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="gap-4 [--card-spacing:--spacing(6)]">
+      <CardHeader className="gap-2">
+        {label && (
+          <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+            {/* Signature: blue-square trail marker, only on project status. */}
+            {project.status !== "no-links" && <span aria-hidden="true" className="size-2 bg-primary" />}
+            {label}
+          </p>
+        )}
         <CardTitle>{project.name}</CardTitle>
-        {label && <Badge variant="secondary">{label}</Badge>}
-        <CardDescription>{project.description}</CardDescription>
+        <CardDescription className="leading-relaxed">{project.description}</CardDescription>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">{project.stack}</CardContent>
       {links.length > 0 && (
-        <CardFooter className="gap-2">
+        <CardFooter className="mt-auto gap-2 border-t-0 bg-transparent">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={buttonVariants({ variant: "outline" })}
             >
               {link.text}
             </a>
