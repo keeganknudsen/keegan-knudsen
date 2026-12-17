@@ -38,7 +38,7 @@ export const projects: Project[] = [
   },
   {
     name: "Ski weather tracker",
-    description: "Recommends the best place to ski at a given time based on weather and a user profile",
+    description: "Recommends the best place to find powder at a given date and time",
     stack: "Not started",
     status: "next",
   },
