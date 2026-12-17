@@ -2,57 +2,21 @@
 
 * **Author:** Keegan Knudsen
 * **Date:** 2026-12-07
-* **Status:** Phase 1 shipped (PR #1). Phase 2 visual pass shipped (PR #2). Phase 3 skier background built on branch `phase-3-skiers`. See Status below.
+* **Status:** Phases 1–3 shipped and live at `keegan-knudsen.vercel.app`. The phase history is in git (PRs #1–#5).
 
 ## Status
 
-**Phase 1 shipped** (PR #1, live at `keegan-knudsen.vercel.app`): five sections, project cards driven by `content/projects.ts`, sticky nav with a theme toggle, social icon links, metadata, a generated preview image and icon, and Vercel Web Analytics. Done checks passed locally: static build; Lighthouse mobile scores of accessibility 100, best practices 96, SEO 100; anchors clear the nav; no hydration warning; no sideways scroll at 360px. These were checked with headless Chrome scripts, not by clicking through manually.
+What differs from the original spec below, and what is still open:
 
-**Deviations from the spec:**
-* The preview image and icon are generated in code (`app/opengraph-image.tsx`, `app/icon.tsx`) instead of a hand-made PNG. Both still build as static images. Their blue is hard-coded (`#1d5aa6`) to match the provisional `--primary`.
-* Email was removed from the site and the spec entirely. The intro and Contact use LinkedIn, GitHub, and X only.
-* Social links are brand-logo icons drawn inline in `components/social-links.tsx` (lucide no longer ships brand icons, so no new package). Contact is a centered horizontal row.
-* `CLAUDE.md` now allows glows in the dark-mode night-skiing background. The no-glows wording elsewhere in this spec predates that change.
+* The preview image and icon are generated in code (`app/opengraph-image.tsx`, `app/icon.tsx`). Their blue comes from `TAHOE_BLUE` in `lib/brand.ts`, which a unit test keeps equal to `--primary`.
+* Email was removed from the site. The intro and Contact use LinkedIn, GitHub, and X only, as inline brand-logo SVGs in `components/social-links.tsx`.
+* Tahoe blue is a picked value: `#1d5aa6` light, `#6fa8e8` dark. The light and dark token ramps live in `app/globals.css`.
+* The intro `<section>` is full-bleed so the skiers cover the whole width; the other four sections sit in one column.
+* Below 640px there are 3 figures instead of 6. Where there is no lane beside the text (a 360px phone), figures fade out above it and back in below.
+* At 360px the nav fits exactly four links plus the toggle. A fifth link needs a mobile menu.
+* The checks in each phase's "Done when" that a browser can test run in `e2e/home.spec.ts` as part of `npm run verify`. Lighthouse and the link preview are still checked by hand.
 
-**Decisions made along the way:** the DealMerge link is `https://dealmerge.com`. The Phase 1 accent is a placeholder (`oklch(0.46 0.14 252)` light, `oklch(0.75 0.12 240)` dark). Every other token is still the shadcn neutral.
-
-**Phase 2 shipped** (PR #2, `/unslop` polish pass on branch `phase-2-unslop`):
-* Tahoe blue locked: `#1d5aa6` light (6.2:1 on the background), `#6fa8e8` dark (7.8:1). These are picked values, not sampled from a photo. `app/icon.tsx` and `app/opengraph-image.tsx` already used `#1d5aa6`, so they did not change.
-* Warm light ramp (background `#f7f4ee`, card `#fdfbf7`, text `#1f1b16`, muted `#71685c`) and night dark ramp (background `#0b0d14`, card `#11141c`, text `#eef0f5`, muted `#8a91a3`). Borders are hairlines. `--sidebar-*` and `--chart-*` deleted.
-* Spacing: the hero fills the first screen with its content slightly above center (room for the Phase 3 skiers). Sections use `py-16` and `scroll-mt-14`, so anchored headings land 64px below the nav. Page edges are 16px on mobile and 24px from `sm` up.
-* Name at weight 600 (not 700, see Type); section headings 500. Experience dates in Geist Mono with tabular figures, right-aligned.
-* Project status is quiet mono text instead of a badge, with a small Tahoe-blue square (the trail-marker signature) on `in-progress` and `next` only. The `next` label is now "Next run", the site's one ski term.
-* Contact stays centered on purpose: it closes the page like a footer.
-* Gotcha: at 360px the nav fits exactly four links plus the toggle. A fifth link needs a mobile menu or must stay out of the nav.
-* Checked with headless Chrome at 1440×900 and 360px (no sideways scroll, static build). Lighthouse not re-run.
-
-**Phase 3 built** (branch `phase-3-skiers`, its own PR):
-* `components/ski-slope.tsx`: a hand-written `<canvas>` with 6 stick figures about 14px tall (3 skiers with skis, body and poles; 3 snowboarders with a sideways board and arms out for balance; all lean into their turns). Half are `--primary` and half `--muted-foreground`. Tracks use `--input`, fade over 3s, and are drawn as one line for a board and two for skis. Colors are re-read when the `<html>` class changes, so the theme toggle recolors without a reload.
-* `components/ski-slope-loader.tsx`: `next/dynamic` with `ssr: false`, which has to live in a client component. The canvas is not in the static HTML.
-* Obstacles are the intro's `h1`, `p` and `a` elements, measured as tight text boxes (links include their padding). Figures steer toward the nearer side edge and slow down near them. Near the cursor they pick a side and brake (a cursor dead ahead would otherwise give no sideways push).
-* Deviation: the intro `<section>` is now full-bleed so the skiers cover the whole width. `<main>` lost its column classes, and the other four sections sit in one column `div`. The layout is otherwise unchanged.
-* Checked with headless Chrome at 1440×900 and 360px:
-  * no figure pixels inside the text or button boxes over 10s in either size;
-  * figures never reached a mouse parked in their path (closest about 30px);
-  * the loop pauses off screen and when the tab is hidden;
-  * reduced motion draws one frame and makes no further animation frames;
-  * touch emulation keeps the figures skiing on their own;
-  * the theme toggle recolors the figures;
-  * no hydration warning, no sideways scroll, `/` still static.
-* Lighthouse mobile, 3 runs each: performance 100 with the canvas on and off, blocking time about 10ms both ways. Accessibility 100, best practices 96, SEO 100.
-* Polish pass (branch `polish/phase-3`):
-  * 2 of 6 figures in Tahoe blue (one skier, one snowboarder), so the accent stays sparing.
-  * Figures and tracks fade in over the top 48px of the intro and out over the bottom 96px, instead of cutting off at the section edges.
-  * Below 640px wide, 3 figures instead of 6.
-  * A figure only steers toward a side with a 28px lane beside the text, and only brakes while it is above the text. Where there is no lane (a 360px phone), it fades out above the text and back in below it. This fixed figures getting stuck against the screen edge on phones.
-  * Checked with headless Chrome against the dev server: no figure pixels over the text at 1440px or 360px; no figures pinned at the phone's edges; pausing still works.
-
-**Type size bump** (branch `polish/phase-3`, site-wide, one step up for readability):
-* Body 16 → 18px; roles, dates, card text, stack lines and link buttons 14 → 16px; status labels 12 → 14px.
-* Section headings 24 → 30px, the DealMerge heading 18 → 20px, card titles 16 → 18px. Intro unchanged.
-* Nav links are 16px from `sm` up and stay 14px on phones (see the 360px nav gotcha above).
-
-**Open TODOs:** FreeFuse "my role" line; About skiing detail and photo; confirm Space Grotesk; check the deployed link preview in LinkedIn or Slack; confirm Analytics is enabled in the Vercel dashboard. The Lighthouse scores were measured before the social-icon and centering changes. Accessibility was re-checked afterwards (still 100); the other categories were not.
+**Open TODOs:** FreeFuse "my role" line; About skiing detail and photo; confirm Space Grotesk; check the deployed link preview in LinkedIn or Slack; confirm Analytics is enabled in the Vercel dashboard.
 
 ## Overview
 
@@ -167,9 +131,9 @@ Each entry: `name`, `description`, `stack`, optional `githubUrl`, optional `live
 | `live` | none | GitHub, then live site (whichever exist) |
 | `in-progress` | "In progress" | GitHub, then live site |
 | `no-links` | the entry's `note`, if any | none |
-| `next` | "What I'm building next" | none, ever |
+| `next` | "Next run" | none, ever |
 
-A project counts as "finished" for the section-order rule when its status is `live`.
+`components/project-card.test.tsx` checks this table. A project counts as "finished" for the section-order rule when its status is `live`.
 
 ## Visual Direction (guide for `/unslop`)
 
@@ -186,7 +150,7 @@ A project counts as "finished" for the section-order rule when its status is `li
 * Delete the unused `--sidebar-*` and `--chart-*` tokens. Dark `--sidebar-primary` is currently an indigo that could be mistaken for the accent.
 * Use the accent flat and sparingly: links, the intro button, small details. No gradients or glows (`CLAUDE.md`).
 
-**Dark mode: night skiing.** A dark slope and the same blue tuned for contrast. Lighting is flat and hard-edged: lighter shapes, no glows, halos, or blur, so it doesn't break the no-glows rule. Dark mode must look complete on its own before the animation exists.
+**Dark mode: night skiing.** A dark slope and the same blue tuned for contrast. Lighting is flat and hard-edged: lighter shapes. Glows are allowed only in this night-skiing background (`CLAUDE.md`); none are used today. Dark mode must look complete on its own before the animation exists.
 
 **Avoid:** uppercase letter-spaced labels, cursor glows, gradient text, emoji labels, a stack-icon grid, literal ski clip art (lift icons, golf-ball bullets, snowy stock photos), falling snow.
 

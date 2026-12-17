@@ -37,6 +37,7 @@ function isTypingTarget(target: EventTarget | null) {
 function ThemeHotkey() {
   const { resolvedTheme, setTheme } = useTheme()
 
+  // eslint-disable-next-line no-restricted-syntax -- a global keydown listener for the d hotkey must subscribe to window
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat) {

@@ -1,5 +1,6 @@
 "use client"
 
+// eslint-disable-next-line no-restricted-syntax -- the canvas animation loop and its observers are browser subscriptions with no render-time equivalent
 import { useEffect, useRef } from "react"
 
 type Point = { x: number; y: number; t: number }
@@ -176,7 +177,7 @@ export function SkiSlope() {
         const tail = f.trail[f.trail.length - 1]
         if (!f.ghost && (!tail || Math.hypot(f.x - tail.x, f.y - tail.y) > 3))
           f.trail.push({ x: f.x, y: f.y, t: now })
-        while (f.trail.length && now - f.trail[0].t > TRAIL_MS) f.trail.shift()
+        while (f.trail[0] && now - f.trail[0].t > TRAIL_MS) f.trail.shift()
         if (f.y > h + 20) place(f, false)
       }
     }
@@ -196,6 +197,7 @@ export function SkiSlope() {
         for (let i = 1; i < f.trail.length; i++) {
           const a = f.trail[i - 1]
           const b = f.trail[i]
+          if (!a || !b) continue
           ctx.globalAlpha = (1 - (now - b.t) / TRAIL_MS) * fade(b.y)
           ctx.beginPath()
           for (const off of f.board ? [0] : [-2, 2]) {
@@ -216,9 +218,9 @@ export function SkiSlope() {
         const line = (width: number, ...pts: number[]) => {
           ctx.lineWidth = width
           ctx.beginPath()
-          ctx.moveTo(f.x + pts[0], f.y + pts[1])
-          for (let i = 2; i < pts.length; i += 2)
-            ctx.lineTo(f.x + pts[i], f.y + pts[i + 1])
+          // The first lineTo on an empty path acts as moveTo.
+          for (let i = 0; i + 1 < pts.length; i += 2)
+            ctx.lineTo(f.x + (pts[i] ?? 0), f.y + (pts[i + 1] ?? 0))
           ctx.stroke()
         }
         ctx.strokeStyle = color
@@ -241,7 +243,7 @@ export function SkiSlope() {
           // Arms down to the hands, then thinner poles from each hand to the snow.
           // The pole on the inside of the turn reaches further out, as if planting.
           for (const side of [-1, 1]) {
-            const hand = [sx + side * 5, -6]
+            const hand = [sx + side * 5, -6] as const
             const reach = Math.sign(l) === side ? Math.abs(l) * 3 : 0
             line(1.5, sx + side * 1, -9.5, hand[0], hand[1]) // arm
             line(
@@ -326,8 +328,8 @@ export function SkiSlope() {
     const ro = new ResizeObserver(resize)
     ro.observe(section)
     section.querySelectorAll("h1, p, a").forEach((el) => ro.observe(el))
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting)
       if (visible) start()
       else stop()
     })

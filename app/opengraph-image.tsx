@@ -1,10 +1,11 @@
 import { ImageResponse } from "next/og"
 
+import { TAHOE_BLUE } from "@/lib/brand"
+
 export const alt = "Keegan Knudsen: full-stack engineer"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
-// Hex mirrors the provisional --primary in globals.css; update both in Phase 2.
 export default function OpengraphImage() {
   return new ImageResponse(
     (
@@ -18,7 +19,7 @@ export default function OpengraphImage() {
           padding: 96,
           background: "white",
           color: "#171717",
-          borderLeft: "24px solid #1d5aa6",
+          borderLeft: `24px solid ${TAHOE_BLUE}`,
         }}
       >
         <div style={{ fontSize: 96, fontWeight: 700 }}>Keegan Knudsen</div>

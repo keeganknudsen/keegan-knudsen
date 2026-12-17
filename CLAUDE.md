@@ -1,15 +1,15 @@
 @AGENTS.md
 
 # Portfolio — Keegan Knudsen
-Stack: Next.js (App Router), TypeScript, Tailwind, shadcn/ui. Deployed on Vercel.
+A one-page site for hiring managers and recruiters; `docs/site-spec.md` covers who it's for, the copy, and the visual direction. Deployed on Vercel from `main`.
+
+## Proving your work
+- Run `npm run verify` (typecheck, lint, unit tests, e2e against a production build) and see it pass before you say a change is done.
+- If a mistake keeps happening, add a lint rule, type, or test for it instead of a line here.
+- A lint `eslint-disable` needs a `-- reason`; the reason is for the reviewer, so make it specific.
 
 ## Workflow
 - New page or section: run /egm:egm-brainstorm and get a reviewed spec before writing code.
-- Build to the spec. Keep components small; prefer shadcn primitives over custom ones.
-- shadcn/ui uses Base UI primitives (not Radix). Add components via `npx shadcn add`, don't hand-write Radix imports.
-- UI polish happens only after a page works: the user runs /unslop in the main session.
-  Subagents should not apply design overhauls on their own.
-
-## Design guardrails
-- No purple/blue gradients, or glows (glows okay for dark mode night skiing background).
-- Consistent spacing scale from Tailwind; one accent color.
+- Add UI components with `npx shadcn add <name>`, not by hand.
+- UI polish happens only after a page works: the user runs /unslop in the main session. Subagents should not apply design overhauls on their own.
+- Comments say why, not what.
