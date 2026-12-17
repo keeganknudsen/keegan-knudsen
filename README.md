@@ -14,7 +14,7 @@ My personal site: a single page with my experience, projects, and contact links.
 
 ## Getting started
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 22.12 or newer (Vitest needs it). Run `npx playwright install chromium` once for the e2e tests.
 
 ```bash
 npm install
@@ -23,14 +23,17 @@ npm run dev
 
 Then open http://localhost:3000.
 
-| Script              | What it does                    |
-| ------------------- | ------------------------------- |
-| `npm run dev`       | Start the dev server            |
-| `npm run build`     | Production build                |
-| `npm run start`     | Serve the production build      |
-| `npm run lint`      | Run ESLint                      |
-| `npm run typecheck` | Type-check with `tsc --noEmit`  |
-| `npm run format`    | Format with Prettier            |
+| Script              | What it does                                              |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | Start the dev server                                      |
+| `npm run build`     | Production build                                          |
+| `npm run start`     | Serve the production build                                |
+| `npm run lint`      | ESLint (no warnings) and knip (unused code)               |
+| `npm run typecheck` | Type-check with `tsc --noEmit`                            |
+| `npm run test`      | Unit tests (Vitest)                                       |
+| `npm run test:e2e`  | E2E tests (Playwright) against a production build         |
+| `npm run verify`    | All of the above, in order, stopping at the first failure |
+| `npm run format`    | Format with Prettier                                      |
 
 ## Project layout
 
@@ -48,6 +51,9 @@ components/
   ui/                    shadcn/ui components
 content/
   projects.ts            Project data
+lib/
+  brand.ts               Accent hex for the generated images
+e2e/                     Playwright smoke tests
 docs/
   site-spec.md           The reviewed spec the site is built from
 ```
