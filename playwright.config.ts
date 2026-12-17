@@ -7,7 +7,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "list",
-  use: { baseURL: `http://localhost:${port}` },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    // Saved to test-results/, which CI uploads when a run fails.
+    screenshot: "only-on-failure",
+    trace: "retain-on-failure",
+  },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   // Tests run against the production build, so verify also proves the site builds.
   webServer: {
