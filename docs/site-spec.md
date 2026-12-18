@@ -12,7 +12,7 @@ What differs from the original spec below, and what is still open:
 * Email was removed from the site. The intro and Contact use LinkedIn, GitHub, and X only, as inline brand-logo SVGs in `components/social-links.tsx`.
 * Tahoe blue is a picked value: `#1d5aa6` light, `#6fa8e8` dark. The light and dark token ramps live in `app/globals.css`.
 * The intro `<section>` is full-bleed so the skiers cover the whole width; the other four sections sit in one column.
-* Below 640px there are 3 figures instead of 6. Where there is no lane beside the text (a 360px phone), figures fade out above it and back in below.
+* Below 640px there are 3 figures instead of 6. Where there is no lane beside the text (a 360px phone), figures ski behind it, drawn faint (40%), and spawn over the full hero height.
 * At 360px the nav fits exactly four links plus the toggle. A fifth link needs a mobile menu.
 * The checks in each phase's "Done when" that a browser can test run in `e2e/home.spec.ts` as part of `npm run verify`. Lighthouse and the link preview are still checked by hand.
 

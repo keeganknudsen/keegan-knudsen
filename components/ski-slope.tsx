@@ -3,6 +3,8 @@
 // eslint-disable-next-line no-restricted-syntax -- the canvas animation loop and its observers are browser subscriptions with no render-time equivalent
 import { useEffect, useRef } from "react"
 
+import { PAD, lanesAround, spawnPoint, type Rect } from "@/lib/ski-spawn"
+
 type Point = { x: number; y: number; t: number }
 type Figure = {
   x: number
@@ -13,25 +15,23 @@ type Figure = {
   phase: number
   lean: number
   ghost: boolean // passing behind text that has no lane beside it
-  vis: number // eased opacity for ghost fades
+  vis: number // eased opacity: GHOST_VIS while behind text
   tilt: number // snowboard angle from horizontal, eased
   armTilt: number
   board: boolean
   blue: boolean
   trail: Point[]
 }
-type Rect = { l: number; t: number; r: number; b: number }
 
 const COUNT = 6
 const COUNT_NARROW = 3 // below 640px the text fills most of the width, so fewer figures
-const LANE = 28 // room a whole figure (poles included) needs to pass beside an obstacle
 const FADE_TOP = 48
 const FADE_BOTTOM = 96
 const TRAIL_MS = 3000
 const CURSOR_R = 110
-const PAD = 16
 const LOOKAHEAD = 160
 const MAX_VX = 140
+const GHOST_VIS = 0.4 // faint enough that text stays fully legible over a figure
 
 // Decorative skiers behind the intro. The canvas's parent <section> supplies size, pointer, and obstacles.
 export function SkiSlope() {
@@ -60,46 +60,36 @@ export function SkiSlope() {
       colors.track = s.getPropertyValue("--input").trim()
     }
 
-    const blocked = (x: number, y: number) =>
-      obstacles.some(
-        (o) => x > o.l - PAD && x < o.r + PAD && y > o.t - PAD && y < o.b + PAD
-      )
-
-    const place = (f: Figure, anywhere: boolean) => {
-      for (let i = 0; i < 10; i++) {
-        f.x = Math.random() * w
-        f.y = anywhere ? Math.random() * h : -20
-        if (!blocked(f.x, f.y)) break
-      }
+    const place = (f: Figure, band?: { slot: number; count: number }) => {
+      const p = spawnPoint({ w, h, obstacles, rand: Math.random, band })
+      f.x = p.x
+      f.y = p.y
       f.vx = 0
       f.trail = []
     }
 
     const reset = () => {
-      // shortcut: the count is picked on first layout; resizing across 640px keeps it until reload.
-      figures = Array.from(
-        { length: w < 640 ? COUNT_NARROW : COUNT },
-        (_, i) => {
-          const f: Figure = {
-            x: 0,
-            y: 0,
-            vx: 0,
-            vy: 0,
-            speed: 40 + Math.random() * 30,
-            phase: Math.random() * 6,
-            lean: 0,
-            ghost: false,
-            vis: 1,
-            tilt: 0,
-            armTilt: 0,
-            board: i % 2 === 1,
-            blue: i === 0 || i === 3, // accent used sparingly: one skier and one snowboarder
-            trail: [],
-          }
-          place(f, true)
-          return f
+      const count = w < 640 ? COUNT_NARROW : COUNT
+      figures = Array.from({ length: count }, (_, i) => {
+        const f: Figure = {
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          speed: 40 + Math.random() * 30,
+          phase: Math.random() * 6,
+          lean: 0,
+          ghost: false,
+          vis: 1,
+          tilt: 0,
+          armTilt: 0,
+          board: i % 2 === 1,
+          blue: i === 0 || i === 3, // accent used sparingly: one skier and one snowboarder
+          trail: [],
         }
-      )
+        place(f, { slot: i, count })
+        return f
+      })
     }
 
     // Ease a line angle toward a target the short way round; lines repeat every π.
@@ -132,10 +122,10 @@ export function SkiSlope() {
             f.y > o.t - LOOKAHEAD &&
             f.y < o.b + PAD
         )
-        const lanes = (o: Rect) => [o.l - PAD >= LANE, w - o.r - PAD >= LANE]
-        // Text with no lane beside it (narrow screens): fade out above it and back in below, as if skiing behind it.
+        const lanes = (o: Rect) => lanesAround(o, w)
+        // Text with no lane beside it (narrow screens): ski behind it, drawn faint, since there is no way around.
         f.ghost = zones.some((o) => !lanes(o).some(Boolean))
-        f.vis += ((f.ghost ? 0 : 1) - f.vis) * Math.min(1, dt * 6)
+        f.vis += ((f.ghost ? GHOST_VIS : 1) - f.vis) * Math.min(1, dt * 6)
         if (!f.ghost)
           for (const o of zones) {
             // Steer toward the nearer side that has room to pass; harder the closer it gets.
@@ -175,10 +165,10 @@ export function SkiSlope() {
           f.vx = -f.vx * 0.5
         }
         const tail = f.trail[f.trail.length - 1]
-        if (!f.ghost && (!tail || Math.hypot(f.x - tail.x, f.y - tail.y) > 3))
+        if (!tail || Math.hypot(f.x - tail.x, f.y - tail.y) > 3)
           f.trail.push({ x: f.x, y: f.y, t: now })
         while (f.trail[0] && now - f.trail[0].t > TRAIL_MS) f.trail.shift()
-        if (f.y > h + 20) place(f, false)
+        if (f.y > h + 20) place(f)
       }
     }
 
@@ -198,7 +188,7 @@ export function SkiSlope() {
           const a = f.trail[i - 1]
           const b = f.trail[i]
           if (!a || !b) continue
-          ctx.globalAlpha = (1 - (now - b.t) / TRAIL_MS) * fade(b.y)
+          ctx.globalAlpha = (1 - (now - b.t) / TRAIL_MS) * fade(b.y) * f.vis
           ctx.beginPath()
           for (const off of f.board ? [0] : [-2, 2]) {
             ctx.moveTo(a.x + off, a.y)
@@ -273,6 +263,7 @@ export function SkiSlope() {
       const box = section.getBoundingClientRect()
       const dpr = Math.min(devicePixelRatio, 2)
       const first = w === 0
+      const narrow = w < 640
       w = box.width
       h = box.height
       canvas.width = w * dpr
@@ -295,7 +286,8 @@ export function SkiSlope() {
       })
       if (reduce) still()
       else {
-        if (first) reset()
+        // Figure count and spawn bands depend on the width class, so crossing 640px (e.g. rotating) starts over.
+        if (first || narrow !== w < 640) reset()
         draw()
       }
     }
