@@ -74,7 +74,7 @@ npx shadcn@latest add <component>
 
 [`components/ski-slope.tsx`](components/ski-slope.tsx) draws the animated figures on a `<canvas>`. A few details:
 
-- Figures route around the hero text, and pass behind it as faded "ghosts" when there is no room beside it.
+- Figures route around the hero text, and pass behind it as faint "ghosts" (40% opacity) when there is no room beside it. Spawn points come from `lib/ski-spawn.ts`.
 - They swerve away from the cursor.
 - Narrow screens get fewer figures.
 - With `prefers-reduced-motion`, it renders a single still frame instead of animating.
